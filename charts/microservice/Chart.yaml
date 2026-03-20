@@ -1,0 +1,17 @@
+apiVersion: v2
+name: microservice
+description: A production-ready Helm chart for deploying microservices on Kubernetes
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - microservice
+  - deployment
+  - kubernetes
+  - devops
+maintainers:
+  - name: Sanjay Sundar Murthy
+    url: https://github.com/sanjaysundarmurthy
+home: https://github.com/sanjaysundarmurthy/helm-charts
+sources:
+  - https://github.com/sanjaysundarmurthy/helm-charts

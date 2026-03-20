@@ -1,0 +1,17 @@
+1. Get the application URL by running these commands:
+{{- if .Values.ingress.enabled }}
+{{- range $host := .Values.ingress.hosts }}
+  {{- range .paths }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}{{ .path }}
+  {{- end }}
+{{- end }}
+{{- else if contains "ClusterIP" .Values.service.type }}
+  kubectl port-forward svc/{{ include "microservice.fullname" . }} {{ .Values.service.port }}:{{ .Values.service.port }}
+  Visit http://localhost:{{ .Values.service.port }}
+{{- end }}
+
+2. Check deployment status:
+  kubectl rollout status deployment/{{ include "microservice.fullname" . }}
+
+3. View logs:
+  kubectl logs -l app.kubernetes.io/name={{ include "microservice.name" . }} -f

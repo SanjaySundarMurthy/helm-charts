@@ -1,0 +1,9 @@
+apiVersion: v2
+name: cronjob
+description: Production-ready Helm chart for Kubernetes CronJobs
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+maintainers:
+  - name: Sanjay Sundar Murthy
+    url: https://github.com/sanjaysundarmurthy

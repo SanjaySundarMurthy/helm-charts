@@ -1,0 +1,71 @@
+name: Lint and Test Charts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint Charts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v3
+        with:
+          version: v3.14.0
+      - name: Lint all charts
+        run: |
+          for chart in charts/*/; do
+            echo "Linting ${chart}..."
+            helm lint "${chart}" --strict
+          done
+
+  template:
+    name: Template Charts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        chart:
+          - microservice
+          - web-app
+          - cronjob
+          - worker
+          - stateful-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v3
+        with:
+          version: v3.14.0
+      - name: Template chart
+        run: helm template test charts/${{ matrix.chart }}
+      - name: Template with custom values
+        run: |
+          if [ -f charts/${{ matrix.chart }}/ci/test-values.yaml ]; then
+            helm template test charts/${{ matrix.chart }} -f charts/${{ matrix.chart }}/ci/test-values.yaml
+          fi
+
+  release:
+    name: Release Charts
+    needs: [lint, template]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: azure/setup-helm@v3
+        with:
+          version: v3.14.0
+      - uses: helm/chart-releaser-action@v1.6.0
+        env:
+          CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
